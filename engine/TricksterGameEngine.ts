@@ -18,6 +18,7 @@ export interface TricksterSymbolDef {
 export interface GridCell extends TricksterSymbolDef {
   instanceId: string;
   isNew?: boolean;
+  dropDistance?: number;
   transformedFrom?: TricksterSymbolId;
 }
 
@@ -74,17 +75,17 @@ export class TricksterGameEngine {
     return this.cascadeMultiplier;
   }
 
-  pickWeightedSymbol(isNew = false): GridCell {
+  pickWeightedSymbol(isNew = false, dropDistance = 0): GridCell {
     const totalWeight = this.symbols.reduce((sum, s) => sum + s.weight, 0);
     let random = Math.random() * totalWeight;
     for (const symbol of this.symbols) {
       if (random < symbol.weight) {
-        return { ...symbol, instanceId: nextInstanceId(), isNew };
+        return { ...symbol, instanceId: nextInstanceId(), isNew, dropDistance };
       }
       random -= symbol.weight;
     }
     const fallback = this.symbols[this.symbols.length - 1];
-    return { ...fallback, instanceId: nextInstanceId(), isNew };
+    return { ...fallback, instanceId: nextInstanceId(), isNew, dropDistance };
   }
 
   generateGrid(): GridCell[][] {
@@ -92,7 +93,7 @@ export class TricksterGameEngine {
     for (let r = 0; r < this.rows; r++) {
       const row: GridCell[] = [];
       for (let c = 0; c < this.cols; c++) {
-        row.push(this.pickWeightedSymbol(true));
+        row.push(this.pickWeightedSymbol(true, this.rows));
       }
       grid.push(row);
     }
@@ -193,21 +194,27 @@ export class TricksterGameEngine {
     );
 
     for (let c = 0; c < this.cols; c++) {
-      const surviving: GridCell[] = [];
+      const surviving: { cell: GridCell; fromRow: number }[] = [];
       for (let r = this.rows - 1; r >= 0; r--) {
         if (!matchedSet.has(`${r},${c}`)) {
-          surviving.push({ ...grid[r][c], isNew: false });
+          surviving.push({ cell: grid[r][c], fromRow: r });
         }
       }
 
-      // Fill bottom-up with surviving cells, then top with newly dropped symbols
+      const removedCount = this.rows - surviving.length;
       let targetRow = this.rows - 1;
-      for (const cell of surviving) {
-        nextGrid[targetRow][c] = cell;
+      for (const item of surviving) {
+        const dropDistance = targetRow - item.fromRow;
+        nextGrid[targetRow][c] = {
+          ...item.cell,
+          instanceId: dropDistance > 0 ? nextInstanceId() : item.cell.instanceId,
+          isNew: false,
+          dropDistance,
+        };
         targetRow -= 1;
       }
       while (targetRow >= 0) {
-        nextGrid[targetRow][c] = this.pickWeightedSymbol(true);
+        nextGrid[targetRow][c] = this.pickWeightedSymbol(true, removedCount);
         targetRow -= 1;
       }
     }

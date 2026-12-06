@@ -1,7 +1,14 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { SLOT_SYMBOLS } from '../constants';
 import type { SlotSymbol } from '../types';
-import { playSpinStart, playCascadeHit, playDrumBeat } from '../services/tricksterAudio';
+import {
+  playSpinStart,
+  playCascadeHit,
+  playDrumBeat,
+  playBigWinSound,
+  startBackgroundMusic,
+  stopBackgroundMusic,
+} from '../services/tricksterAudio';
 
 interface EaglePeakSlotsProps {
   coins: number;
@@ -62,6 +69,7 @@ const EaglePeakSlots: React.FC<EaglePeakSlotsProps> = ({
     'Match 3 across 5 paylines. Hold 1 reel between spins to chase jackpots.'
   );
   const [muted, setMuted] = useState<boolean>(false);
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
 
   const timersRef = useRef<number[]>([]);
   const isMountedRef = useRef<boolean>(true);
@@ -70,10 +78,19 @@ const EaglePeakSlots: React.FC<EaglePeakSlotsProps> = ({
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      stopBackgroundMusic();
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
     };
   }, []);
+
+  useEffect(() => {
+    if (musicEnabled && !muted) {
+      startBackgroundMusic();
+    } else {
+      stopBackgroundMusic();
+    }
+  }, [musicEnabled, muted]);
 
   const toggleHold = (col: number) => {
     if (spinning) return;
@@ -173,9 +190,13 @@ const EaglePeakSlots: React.FC<EaglePeakSlotsProps> = ({
       if (totalWin > 0) {
         updateCoins(totalWin);
         setLastWin(totalWin);
-        playCascadeHit(muted, lineNames.length + (boostMultiplierActive ? 1 : 0));
+        if (totalWin >= bet * 20) {
+          playBigWinSound(muted);
+        } else {
+          playCascadeHit(muted, lineNames.length + (boostMultiplierActive ? 1 : 0));
+        }
         setMessage(
-          `Won ${totalWin.toLocaleString()} coins on ${lineNames.join(' & ')}${
+          `${totalWin >= bet * 20 ? 'Big Win! ' : ''}Won ${totalWin.toLocaleString()} coins on ${lineNames.join(' & ')}${
             boostMultiplierActive ? ' (2× Boost!)' : ''
           }!`
         );
@@ -208,10 +229,21 @@ const EaglePeakSlots: React.FC<EaglePeakSlotsProps> = ({
             )}
             <button
               type="button"
+              onClick={() => setMusicEnabled((m) => !m)}
+              className={`px-3 py-2 rounded-lg text-sm font-semibold border whitespace-nowrap transition-colors ${
+                musicEnabled && !muted
+                  ? 'bg-[#172a25] text-brand-teal border-brand-teal/60'
+                  : 'bg-[#0c1620] hover:bg-gray-800 text-gray-200 border-gray-700'
+              }`}
+            >
+              {musicEnabled && !muted ? 'Music: On' : 'Music: Off'}
+            </button>
+            <button
+              type="button"
               onClick={() => setMuted((m) => !m)}
               className="px-3 py-2 rounded-lg bg-[#0c1620] hover:bg-gray-800 text-sm font-semibold text-gray-200 border border-gray-700 whitespace-nowrap"
             >
-              {muted ? 'Sound: Off' : 'Sound: On'}
+              {muted ? 'SFX: Off' : 'SFX: On'}
             </button>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { BoostChoice } from '../hooks/useTasksAndBoosts';
-import { playNanabozhoShimmer } from '../services/tricksterAudio';
+import { playNanabozhoShimmer, playBonusSound } from '../services/tricksterAudio';
 
 interface RewardBoostModalProps {
   isVisible: boolean;
@@ -60,6 +60,7 @@ const RewardBoostModal: React.FC<RewardBoostModalProps> = ({
 
   const handleChoose = (choice: BoostChoice) => {
     const msg = onSelectBoost(choice);
+    playBonusSound(false);
     setResultMsg(msg);
     setStage('done');
   };
