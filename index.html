@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mountain Fortune: Slots & Bingo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'brand-dark': '#1a202c',
+              'brand-bg': '#2d3748',
+              'brand-teal': '#4fd1c5',
+              'brand-green': '#68d391',
+              'brand-gold': '#f6e05e',
+              'brand-light': '#f7fafc',
+            },
+            fontFamily: {
+              sans: ['Plus Jakarta Sans', 'sans-serif'],
+              display: ['Outfit', 'sans-serif'],
+            },
+            animation: {
+              'spin-blur': 'spin-blur 0.35s ease-out',
+              'glow': 'glow 1.5s ease-in-out infinite alternate',
+              'confetti-fall': 'confetti-fall 5s forwards', 
+              'reel-stop-bounce': 'reel-stop-bounce 0.35s ease-out',
+              'reel-cycle': 'reel-cycle 0.16s linear infinite',
+              'win-flash': 'win-flash 0.6s ease-in-out infinite alternate',
+              'coin-pulse': 'coin-pulse 0.6s ease-out',
+              'shine': 'shine 1.5s infinite linear',
+              'jackpot-background-flash': 'jackpot-background-flash 0.3s ease-in-out infinite alternate',
+              'zoom-burst': 'zoom-burst 0.3s ease-out',
+              'confetti-drop': 'confetti-drop 2s forwards ease-out',
+              'bounce-in-out': 'bounce-in-out 1.2s infinite ease-in-out',
+            },
+            keyframes: {
+              'spin-blur': {
+                '0%': { transform: 'translateY(-35%)', opacity: '0.4' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              },
+              'reel-cycle': {
+                '0%': { transform: 'translateY(-12%)' },
+                '50%': { transform: 'translateY(12%)' },
+                '100%': { transform: 'translateY(-12%)' },
+              },
+              'glow': {
+                'from': { 'text-shadow': '0 0 10px #fff, 0 0 20px #fff, 0 0 30px #f6e05e, 0 0 40px #f6e05e, 0 0 50px #f6e05e' },
+                'to': { 'text-shadow': '0 0 20px #fff, 0 0 30px #f6e05e, 0 0 40px #f6e05e, 0 0 50px #f6e05e, 0 0 60px #f6e05e' }
+              },
+              'reel-stop-bounce': {
+                '0%': { transform: 'translateY(-8px)' },
+                '50%': { transform: 'translateY(6px)' },
+                '100%': { transform: 'translateY(0)' },
+              },
+              'win-flash': {
+                '0%, 100%': { filter: 'brightness(1) drop-shadow(0 0 6px rgba(246, 224, 94, 0.55))' },
+                '50%': { filter: 'brightness(1.3) drop-shadow(0 0 16px rgba(246, 224, 94, 0.95))' },
+              },
+              'coin-pulse': {
+                '0%': { transform: 'scale(1)' },
+                '50%': { transform: 'scale(1.15) rotate(5deg)' },
+                '100%': { transform: 'scale(1)' },
+              },
+              'shine': {
+                '0%': { 'left': '-100%' },
+                '100%': { 'left': '100%' },
+              },
+              'jackpot-background-flash': {
+                '0%, 100%': { 'background-color': '#2d3748' },
+                '25%': { 'background-color': '#f6e05e' },
+                '50%': { 'background-color': '#4fd1c5' },
+                '75%': { 'background-color': '#f6e05e' },
+              },
+              'zoom-burst': {
+                '0%': { transform: 'scale(1)' },
+                '50%': { transform: 'scale(1.14)' },
+                '100%': { transform: 'scale(1)' },
+              },
+              'confetti-drop': {
+                '0%': { transform: 'translateY(-100vh) rotate(0deg)', opacity: '0' },
+                '100%': { transform: 'translateY(100vh) rotate(720deg)', opacity: '1' },
+              },
+              'bounce-in-out': {
+                '0%, 100%': { transform: 'translateY(-50%) scale(1)' },
+                '50%': { transform: 'translateY(-60%) scale(1.1)' },
+              }
+            }
+          },
+        },
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.28.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-gradient-to-br from-brand-dark to-brand-bg font-sans">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
